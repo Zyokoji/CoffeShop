@@ -7,7 +7,8 @@ function OrderCart({
   itemCount,
   removeFromOrder,
   updateQuantity,
-  clearOrder
+  clearOrder,
+  onCheckout
 }) {
   return (
     <aside className="cart-panel">
@@ -38,9 +39,7 @@ function OrderCart({
 
             <button
               className="checkout-button"
-              onClick={() =>
-                alert("Checkout coming soon!")
-              }
+              onClick={onCheckout}
             >
               Checkout
             </button>

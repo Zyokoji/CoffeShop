@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "./App.css";
 
 import Header from "./components/Header";
@@ -7,12 +7,18 @@ import Menu from "./components/Menu";
 import OrderCart from "./components/OrderCart";
 import MenuFilters from "./components/MenuFilters";
 import DrinkCustomizer from "./components/DrinkCustomizer";
+import OrderConfirmation from "./components/OrderConfirmation";
+import Modal from "./components/Modal";
 
 function App() {
   const [order, setOrder] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [category, setCategory] = useState("All");
   const [selectedDrink, setSelectedDrink] = useState(null);
+  const [confirmedOrder, setConfirmedOrder] = useState(null);
+
+  // The button that opened the customizer, so focus can return to it.
+  const customizerOpenerRef = useRef(null);
 
   // Add a drink to the order. Each customization is its own cart line,
   // identified by cartId (falls back to id for uncustomized drinks).
@@ -79,10 +85,28 @@ function App() {
   // Open the customizer for customizable drinks, otherwise add directly
   function handleSelectDrink(drink) {
     if (drink.customizable) {
+      customizerOpenerRef.current = document.activeElement;
       setSelectedDrink(drink);
     } else {
       addToOrder(drink);
     }
+  }
+
+  function closeCustomizer() {
+    setSelectedDrink(null);
+    customizerOpenerRef.current?.focus();
+    customizerOpenerRef.current = null;
+  }
+
+  // Place the order: keep a snapshot for the confirmation, then empty the cart
+  function handleCheckout() {
+    setConfirmedOrder({
+      number: Math.floor(1000 + Math.random() * 9000),
+      items: order,
+      total,
+      itemCount
+    });
+    clearOrder();
   }
 
   // How many of each drink (across all customizations) are in the cart
@@ -119,23 +143,28 @@ function App() {
           removeFromOrder={removeFromOrder}
           updateQuantity={updateQuantity}
           clearOrder={clearOrder}
+          onCheckout={handleCheckout}
         />
       </div>
 
       {selectedDrink && (
-        <div
-          className="customizer-overlay"
-          onClick={() => setSelectedDrink(null)}
-        >
-          <div onClick={(event) => event.stopPropagation()}>
-            <DrinkCustomizer
-              key={selectedDrink.id}
-              drink={selectedDrink}
-              onAdd={addToOrder}
-              onClose={() => setSelectedDrink(null)}
-            />
-          </div>
-        </div>
+        <Modal onClose={closeCustomizer}>
+          <DrinkCustomizer
+            key={selectedDrink.id}
+            drink={selectedDrink}
+            onAdd={addToOrder}
+            onClose={closeCustomizer}
+          />
+        </Modal>
+      )}
+
+      {confirmedOrder && (
+        <Modal onClose={() => setConfirmedOrder(null)}>
+          <OrderConfirmation
+            order={confirmedOrder}
+            onClose={() => setConfirmedOrder(null)}
+          />
+        </Modal>
       )}
     </main>
   );

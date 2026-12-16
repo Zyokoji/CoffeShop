@@ -1,12 +1,10 @@
 function MenuItem({ drink, qtyInCart, onAdd }) {
   const {
-    id,
     name,
     category,
     price,
     emoji,
-    description,
-    customizable
+    description
   } = drink;
 
   return (

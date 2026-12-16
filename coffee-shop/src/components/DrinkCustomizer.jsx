@@ -2,7 +2,8 @@
 import { useState } from "react";
 
 function DrinkCustomizer({ drink, onAdd, onClose }) {
-  const [size, setSize] = useState("Medium");
+  // Small adds nothing, so the opening total matches the menu price.
+  const [size, setSize] = useState("Small");
   const [milk, setMilk] = useState("Whole Milk");
   const [sweetness, setSweetness] = useState("Regular");
   const [extras, setExtras] = useState([]);
@@ -58,12 +59,18 @@ function DrinkCustomizer({ drink, onAdd, onClose }) {
   }
 
   return (
-    <section className="customizer">
-      <h2>Customize {drink.name}</h2>
+    <section
+      className="customizer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="customizer-title"
+    >
+      <h2 id="customizer-title">Customize {drink.name}</h2>
 
       <label htmlFor="drink-size">Size</label>
       <select
         id="drink-size"
+        autoFocus
         value={size}
         onChange={(e) => setSize(e.target.value)}
       >
